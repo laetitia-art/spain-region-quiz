@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where in Spain Should You Actually Live?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE6D8;
+    --paper-deep:#E4D8C4;
+    --ink:#1F2E3D;
+    --brick:#A8432B;
+    --brick-dark:#8A3520;
+    --pine:#2F5D50;
+    --pine-dark:#22453B;
+    --gold:#C89B3C;
+    --gold-soft:#E0C583;
+    --line:rgba(31,46,61,0.14);
+    --card:#FBF7EF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brick);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:16px;
+    height:1px;
+    background:var(--brick);
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:clamp(30px,5vw,46px);
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    color:var(--brick);
+  }
+  .sub{
+    font-size:16px;
+    line-height:1.55;
+    color:rgba(31,46,61,0.72);
+    max-width:520px;
+    margin:0 0 36px;
+  }
+  .stage{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:820px){
+    .stage{grid-template-columns:1fr;}
+    .map-panel{order:2;}
+    .q-panel{order:1;}
+  }
+
+  /* MAP PANEL */
+  .map-panel{
+    background:var(--pine);
+    border-radius:18px;
+    padding:22px;
+    position:sticky;
+    top:24px;
+    overflow:hidden;
+  }
+  .map-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin-bottom:6px;
+  }
+  .map-caption{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:15px;
+    color:rgba(251,247,239,0.82);
+    margin-bottom:14px;
+    min-height:20px;
+    transition:opacity 0.3s ease;
+  }
+  svg#spainMap{width:100%;height:auto;display:block;}
+  .node-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:8.5px;
+    fill:rgba(251,247,239,0.55);
+    pointer-events:none;
+  }
+  .node-label.top{ fill:var(--gold); font-weight:600; }
+
+  /* QUESTION PANEL */
+  .q-panel{
+    background:var(--card);
+    border-radius:18px;
+    padding:32px 30px;
+    min-height:460px;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 1px 0 var(--line);
+  }
+  .progress-row{
+    display:flex;
+    gap:6px;
+    margin-bottom:24px;
+  }
+  .progress-seg{
+    height:3px;
+    flex:1;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .progress-seg i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:var(--brick);
+    transition:width 0.4s ease;
+  }
+  .q-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:rgba(31,46,61,0.5);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .q-text{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    line-height:1.25;
+    margin:0 0 24px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt{
+    text-align:left;
+    background:var(--paper);
+    border:1.5px solid transparent;
+    border-radius:12px;
+    padding:15px 18px;
+    font-family:'Work Sans',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+  }
+  .opt:hover{
+    border-color:var(--brick);
+    background:#F6EFE1;
+  }
+  .opt:active{ transform:scale(0.99); }
+
+  .back-row{
+    margin-top:auto;
+    padding-top:18px;
+  }
+  .back-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:rgba(31,46,61,0.45);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+  }
+  .back-btn:hover{ color:var(--brick); }
+  .back-btn:disabled{ visibility:hidden; }
+
+  /* RESULTS */
+  .results-head{
+    margin-bottom:22px;
+  }
+  .results-head .eyebrow2{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--brick);
+    margin-bottom:8px;
+  }
+  .result-title{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:30px;
+    margin:0 0 6px;
+    line-height:1.1;
+  }
+  .result-sub{
+    font-size:14px;
+    color:rgba(31,46,61,0.65);
+    margin:0 0 18px;
+  }
+  .match-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .match-card{
+    background:var(--paper);
+    border-radius:14px;
+    padding:18px 20px;
+    border-left:4px solid var(--line);
+  }
+  .match-card.rank-0{
+    border-left-color:var(--gold);
+    background:linear-gradient(135deg,#FBF3DE,#F6EFE1);
+  }
+  .match-top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+  }
+  .match-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+  }
+  .match-rank{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:rgba(31,46,61,0.45);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .match-blurb{
+    font-size:14px;
+    line-height:1.5;
+    color:rgba(31,46,61,0.78);
+    margin:6px 0 10px;
+  }
+  .facts-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .fact-chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink);
+    background:rgba(255,255,255,0.6);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:4px 10px;
+  }
+  .retake-btn{
+    margin-top:24px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--pine-dark);
+    background:none;
+    border:1.5px solid var(--pine-dark);
+    border-radius:24px;
+    padding:10px 20px;
+    cursor:pointer;
+    align-self:flex-start;
+  }
+  .retake-btn:hover{ background:var(--pine-dark); color:#fff; }
+
+  .cta-card{
+    margin-top:20px;
+    background:var(--pine);
+    color:var(--paper);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+  .cta-card p{
+    margin:0 0 14px;
+    font-size:14px;
+    line-height:1.5;
+    color:rgba(251,247,239,0.9);
+  }
+  .cta-btn{
+    display:inline-block;
+    background:var(--gold);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    text-decoration:none;
+    padding:11px 20px;
+    border-radius:24px;
+  }
+  .email-form{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .email-form-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .email-input{
+    flex:1;
+    min-width:180px;
+    font-family:'Work Sans',sans-serif;
+    font-size:14px;
+    padding:11px 14px;
+    border-radius:24px;
+    border:1.5px solid rgba(251,247,239,0.3);
+    background:rgba(251,247,239,0.08);
+    color:var(--paper);
+  }
+  .email-input::placeholder{ color:rgba(251,247,239,0.5); }
+  .email-input:focus{
+    outline:none;
+    border-color:var(--gold);
+    background:rgba(251,247,239,0.14);
+  }
+  .email-submit-btn{
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    padding:11px 22px;
+    border-radius:24px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .email-submit-btn:hover{ background:#D6AC55; }
+  .email-submit-btn:disabled{ opacity:0.6; cursor:default; }
+  .email-status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--gold-soft);
+    min-height:16px;
+  }
+  .email-status.error{ color:#E8A488; }
+  .email-fineprint{
+    font-size:11.5px;
+    color:rgba(251,247,239,0.55);
+    margin:2px 0 0;
+  }
+  .success-state{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    color:var(--gold-soft);
+  }
+
+  /* EMAIL GATE SCREEN */
+  .gate-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    height:100%;
+    min-height:380px;
+  }
+  .gate-icon{
+    font-size:28px;
+    margin-bottom:14px;
+  }
+  .gate-title{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:26px;
+    line-height:1.15;
+    margin:0 0 10px;
+  }
+  .gate-sub{
+    font-size:14.5px;
+    line-height:1.55;
+    color:rgba(31,46,61,0.72);
+    margin:0 0 24px;
+    max-width:400px;
+  }
+  .gate-form{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:400px;
+  }
+  .gate-input{
+    font-family:'Work Sans',sans-serif;
+    font-size:15px;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .gate-input:focus{
+    outline:none;
+    border-color:var(--brick);
+  }
+  .gate-submit-btn{
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    background:var(--brick);
+    color:#fff;
+    border:none;
+    padding:14px 20px;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .gate-submit-btn:hover{ background:var(--brick-dark); }
+  .gate-submit-btn:disabled{ opacity:0.6; cursor:default; }
+  .gate-status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:rgba(31,46,61,0.55);
+    min-height:16px;
+  }
+  .gate-status.error{ color:var(--brick); }
+  .gate-fineprint{
+    font-size:11.5px;
+    color:rgba(31,46,61,0.5);
+    margin:0;
+  }
+
+  /* PLANNER CTA */
+  .planner-cta{
+    margin-top:20px;
+    background:var(--pine);
+    color:var(--paper);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+  .planner-cta p{
+    margin:0 0 14px;
+    font-size:14px;
+    line-height:1.5;
+    color:rgba(251,247,239,0.9);
+  }
+  .planner-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--gold);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    text-decoration:none;
+    padding:12px 20px;
+    border-radius:24px;
+    cursor:pointer;
+  }
+  .planner-btn:hover{ background:#D6AC55; }
+  .planner-confirm{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--gold-soft);
+    margin-top:10px;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">coming to spain &middot; region finder</div>
+  <h1>Where in Spain should<br>you <em>actually</em> live?</h1>
+  <p class="sub">Six honest questions about how you actually want to live &mdash; not just where you've heard of. Watch your match take shape on the map as you go.</p>
+
+  <div class="stage">
+    <div class="map-panel">
+      <div class="map-label">Your Spain, forming</div>
+      <div class="map-caption" id="mapCaption">Answer a few questions and watch the map respond.</div>
+      <svg id="spainMap" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="q-panel" id="qPanel">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- REGION DATA ---------------- */
+const REGIONS = [
+  { slug:'andalusia', name:'Andalusia', x:225, y:430,
+    pace:'coastal', budget:'low', climate:'hot', landscape:['beach','historic'], community:'established', hub:'medium',
+    blurb:"Warm, historic, and social — flamenco bars and Roman bridges sit alongside real, working coastal towns.",
+    facts:['Cost: affordable inland','Climate: hot & dry','Hub: ~3hrs to Madrid'] },
+  { slug:'murcia', name:'Murcia', x:390, y:390,
+    pace:'coastal', budget:'low', climate:'hot', landscape:['beach'], community:'established', hub:'medium',
+    blurb:"A quieter, cheaper Mediterranean life without the Costa Blanca crowds or price tag next door.",
+    facts:['Cost: low','Climate: hot & dry','Hub: ~3hrs to Madrid'] },
+  { slug:'valencia', name:'Valencia', x:405, y:325,
+    pace:'coastal', budget:'mid', climate:'hot', landscape:['beach'], community:'established', hub:'medium',
+    blurb:"A real, walkable Mediterranean city with an established international community up and down the coast.",
+    facts:['Cost: mid','Climate: hot & humid coast','Hub: ~2hrs to Madrid'] },
+  { slug:'catalonia', name:'Catalonia', x:485, y:190,
+    pace:'city', budget:'high', climate:'four-season', landscape:['beach','mountain','historic'], community:'city', hub:'medium',
+    blurb:"Big-city energy, deep history and the Pyrenees within reach — at a price, and largely in Catalan.",
+    facts:['Cost: high','Climate: mild, more rain','Hub: <3hrs to Madrid'] },
+  { slug:'balearics', name:'Balearic Islands', x:525, y:310,
+    pace:'island', budget:'high', climate:'hot', landscape:['beach','islands'], community:'established', hub:'remote',
+    blurb:"Island living with strong European connections, a real seasonal swing, and a price tag to match.",
+    facts:['Cost: high','Climate: windy Mediterranean','Hub: flight-dependent'] },
+  { slug:'aragon', name:'Aragon', x:360, y:220,
+    pace:'quiet', budget:'low', climate:'four-season', landscape:['mountain','historic'], community:'immersive', hub:'close',
+    blurb:"Genuinely affordable and 90 minutes by rail from both Madrid and Barcelona — few foreigners know it exists.",
+    facts:['Cost: low','Climate: hot summer, cold winter','Hub: 90min to Madrid & BCN'] },
+  { slug:'navarre', name:'Navarre', x:335, y:140,
+    pace:'quiet', budget:'mid', climate:'four-season', landscape:['mountain','historic'], community:'immersive', hub:'medium',
+    blurb:"Consistently ranked Spain's most liveable region — mountains on the doorstep, deep Spanish immersion.",
+    facts:['Cost: mid','Climate: cool north, warm south','Hub: needs a car'] },
+  { slug:'la-rioja', name:'La Rioja', x:295, y:158,
+    pace:'quiet', budget:'low', climate:'four-season', landscape:['historic'], community:'immersive', hub:'medium',
+    blurb:"Wine country living — tiny, affordable, and about as far off the tourist trail as Spain gets.",
+    facts:['Cost: low','Climate: four real seasons','Hub: ~3.5hrs to Madrid'] },
+  { slug:'castile-leon', name:'Castile & Le\u00f3n', x:205, y:210,
+    pace:'quiet', budget:'low', climate:'four-season', landscape:['historic','mountain'], community:'immersive', hub:'close',
+    blurb:"Spain's largest region by area — deeply historic, very affordable, and under an hour from Madrid at its closest point.",
+    facts:['Cost: low, best-value housing','Climate: cold winters, hot summers','Hub: <1hr to Madrid'] },
+  { slug:'madrid', name:'Madrid', x:270, y:280,
+    pace:'city', budget:'high', climate:'four-season', landscape:['historic'], community:'city', hub:'close',
+    blurb:"The national hub — best transport in the country, career options, and satellite towns for more space nearby.",
+    facts:['Cost: high, wages match','Climate: hot dry summer, cold winter','Hub: is the hub'] },
+  { slug:'castile-mancha', name:'Castile-La Mancha', x:305, y:330,
+    pace:'quiet', budget:'low', climate:'four-season', landscape:['historic'], community:'immersive', hub:'close',
+    blurb:"Wide-open, deeply historic Spain — Toledo is 30 minutes from Madrid at a fraction of the price.",
+    facts:['Cost: very low outside Toledo','Climate: hot summer, cold winter','Hub: 30min to Madrid (Toledo)'] },
+  { slug:'extremadura', name:'Extremadura', x:150, y:330,
+    pace:'quiet', budget:'low', climate:'hot', landscape:['mountain','historic'], community:'immersive', hub:'remote',
+    blurb:"Spain's least-visited region — rural, cheap, and largely undiscovered by foreign movers. A car is essential.",
+    facts:['Cost: lowest in Spain','Climate: hot, dry summers','Hub: car required'] },
+  { slug:'galicia', name:'Galicia', x:70, y:130,
+    pace:'quiet', budget:'mid', climate:'mild-wet', landscape:['beach','mountain'], community:'immersive', hub:'medium',
+    blurb:"Green, Celtic, Atlantic — closer in feel to Ireland than to Andalusia, with some of Spain's best-value housing.",
+    facts:['Cost: strong value','Climate: wettest in Spain','Hub: 3hrs to Madrid'] },
+  { slug:'asturias', name:'Asturias', x:160, y:100,
+    pace:'quiet', budget:'mid', climate:'mild-wet', landscape:['beach','mountain'], community:'immersive', hub:'medium',
+    blurb:"Cider culture, serious mountains, and three smart low-key cities within 20 minutes of each other.",
+    facts:['Cost: mid, comparable to Galicia','Climate: mild, green, rainy winters','Hub: ~3hrs to Madrid'] },
+  { slug:'cantabria', name:'Cantabria', x:240, y:90,
+    pace:'quiet', budget:'mid', climate:'mild-wet', landscape:['beach','mountain'], community:'immersive', hub:'medium',
+    blurb:"Mountains and coast at a quiet pace, with a direct UK ferry link and very few international tourists.",
+    facts:['Cost: mid','Climate: mild, cooler summers','Hub: ferry to UK'] },
+  { slug:'basque', name:'Basque Country', x:305, y:85,
+    pace:'city', budget:'high', climate:'mild-wet', landscape:['beach','mountain','historic'], community:'city', hub:'medium',
+    blurb:"World-class food culture and fierce regional identity, at Spain's higher end for cost — with its own tax system.",
+    facts:['Cost: high, own tax system','Climate: green, rainy winters','Hub: well-connected by rail & air'] },
+  { slug:'canaries', name:'Canary Islands', x:90, y:465,
+    pace:'island', budget:'mid', climate:'hot', landscape:['beach','islands'], community:'established', hub:'remote',
+    blurb:"Year-round warmth off the coast of Africa, lower VAT, and a melting-pot culture unlike mainland Spain.",
+    facts:['Cost: mid, lower VAT','Climate: warm year-round','Hub: 2-3hr flight to mainland'] },
+];
+
+/* ---------------- QUESTIONS ---------------- */
+const QUESTIONS = [
+  { key:'pace', text:"A perfect ordinary Tuesday for you looks like\u2026",
+    options:[
+      {label:"Coffee in a buzzing plaza, then a fast-moving day in the city", value:'city'},
+      {label:"A long lunch by the sea, then a walk along the boardwalk", value:'coastal'},
+      {label:"A quiet stroll through a small town where people know your name", value:'quiet'},
+      {label:"Waking up to the sound of waves, with nowhere in particular to be", value:'island'},
+    ]},
+  { key:'budget', text:"When you picture your monthly budget in Spain, you're picturing\u2026",
+    options:[
+      {label:"Every euro stretching much further than it did back home", value:'low'},
+      {label:"A comfortable middle ground \u2014 good value, no major sacrifice", value:'mid'},
+      {label:"Spending more for the right lifestyle \u2014 and being fine with that", value:'high'},
+    ]},
+  { key:'climate', text:"Weather-wise, you're at your best when\u2026",
+    options:[
+      {label:"It's hot and dry \u2014 you can count on the sun", value:'hot'},
+      {label:"You get four real seasons, including a proper winter", value:'four-season'},
+      {label:"It's mild and green, even if that means more rain", value:'mild-wet'},
+    ]},
+  { key:'landscape', text:"If you had to pick just one, your ideal backdrop is\u2026",
+    options:[
+      {label:"Sand between your toes and the sea close by", value:'beach'},
+      {label:"Mountains, hiking trails, and fresh air", value:'mountain'},
+      {label:"Centuries-old streets and architecture around every corner", value:'historic'},
+      {label:"Island life, properly cut off from the mainland", value:'islands'},
+    ]},
+  { key:'community', text:"How do you feel about being one of the only foreigners around?",
+    options:[
+      {label:"I'd love to blend into a real, unpolished Spanish life", value:'immersive'},
+      {label:"I'd rather land where other expats are already settled", value:'established'},
+      {label:"Doesn't matter \u2014 I'll be somewhere big enough for everyone", value:'city'},
+    ]},
+  { key:'hub', text:"Madrid, for you, is\u2026",
+    options:[
+      {label:"Somewhere I want to reach in well under an hour", value:'close'},
+      {label:"Fine to be a few hours away by train or plane", value:'medium'},
+      {label:"Basically irrelevant \u2014 I'm not chasing proximity to the capital", value:'remote'},
+    ]},
+];
+
+/* ---------------- SUBMISSION ENDPOINT ---------------- */
+// Paste your deployed Google Apps Script Web App URL here once it's live.
+// (See regional-quiz-apps-script.gs for setup instructions.)
+const SUBMIT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyt4ZwLkftSCEor7tFcdP1WvGBVECY_F1c8PPkBCzYnL9M0Jy1kqDRsvdHv3IS4X828IA/exec';
+
+// Paste the direct link to your Cost of Living & Budget Planner (Excel file)
+// here once it's hosted somewhere (Google Drive direct-download link, your
+// own site, etc). This is what actually opens when someone clicks download.
+const PLANNER_DOWNLOAD_URL = 'https://docs.google.com/spreadsheets/d/1exYcVHJjWLIRDBs1lSzmvchYXKObK4qiRmCKWKxu2go/export?format=xlsx';
+
+/* ---------------- STATE ---------------- */
+let step = 0;
+let answers = {};
+let capturedEmail = '';
+const scores = {};
+REGIONS.forEach(r => scores[r.slug] = 0);
+
+const qPanel = document.getElementById('qPanel');
+const mapCaption = document.getElementById('mapCaption');
+const svg = document.getElementById('spainMap');
+
+/* ---------------- MAP RENDER ---------------- */
+function buildMap(){
+  svg.innerHTML = '';
+  REGIONS.forEach(r=>{
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', r.x);
+    c.setAttribute('cy', r.y);
+    c.setAttribute('r', 9);
+    c.setAttribute('fill', 'rgba(251,247,239,0.18)');
+    c.setAttribute('id', 'node-'+r.slug);
+    c.style.transition = 'r 0.4s ease, fill 0.4s ease, opacity 0.4s ease';
+    svg.appendChild(c);
+
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', r.x);
+    t.setAttribute('y', r.y - 13);
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('class','node-label');
+    t.setAttribute('id','label-'+r.slug);
+    t.textContent = r.name;
+    svg.appendChild(t);
+  });
+}
+
+function updateMap(highlightTop=false){
+  const maxScore = Math.max(1, ...Object.values(scores));
+  const ranked = [...REGIONS].sort((a,b)=>scores[b.slug]-scores[a.slug]);
+  ranked.forEach((r, i)=>{
+    const node = document.getElementById('node-'+r.slug);
+    const label = document.getElementById('label-'+r.slug);
+    const norm = scores[r.slug] / maxScore;
+    if(highlightTop && i===0){
+      node.setAttribute('fill', '#C89B3C');
+      node.setAttribute('r', 15);
+      label.classList.add('top');
+    } else if(highlightTop && i<3){
+      node.setAttribute('fill', 'rgba(200,155,60,0.55)');
+      node.setAttribute('r', 11);
+    } else {
+      const alpha = 0.15 + norm*0.55;
+      node.setAttribute('fill', `rgba(251,247,239,${alpha.toFixed(2)})`);
+      node.setAttribute('r', 7 + norm*6);
+    }
+  });
+}
+
+/* ---------------- QUESTION RENDER ---------------- */
+function renderQuestion(){
+  const q = QUESTIONS[step];
+  qPanel.innerHTML = `
+    <div class="progress-row">
+      ${QUESTIONS.map((_,i)=>`<div class="progress-seg"><i style="width:${i<step?100:(i===step?50:0)}%"></i></div>`).join('')}
+    </div>
+    <div class="q-count">Question ${step+1} of ${QUESTIONS.length}</div>
+    <div class="q-text">${q.text}</div>
+    <div class="options">
+      ${q.options.map((o,idx)=>`<button class="opt" data-idx="${idx}">${o.label}</button>`).join('')}
+    </div>
+    <div class="back-row">
+      <button class="back-btn" id="backBtn" ${step===0?'disabled':''}>&larr; back</button>
+    </div>
+  `;
+  qPanel.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>selectOption(q, parseInt(btn.dataset.idx)));
+  });
+  document.getElementById('backBtn').addEventListener('click', goBack);
+
+  mapCaption.textContent = step===0
+    ? "Answer a few questions and watch the map respond."
+    : "Every answer nudges the map toward your match.";
+}
+
+function selectOption(q, idx){
+  const val = q.options[idx].value;
+  answers[q.key] = val;
+  recomputeScores();
+  updateMap();
+
+  if(step < QUESTIONS.length - 1){
+    step++;
+    renderQuestion();
+  } else {
+    renderEmailGate();
+  }
+}
+
+function goBack(){
+  if(step===0) return;
+  step--;
+  renderQuestion();
+}
+
+function recomputeScores(){
+  REGIONS.forEach(r=>{
+    let s = 0;
+    if(answers.pace && r.pace === answers.pace) s++;
+    if(answers.budget && r.budget === answers.budget) s++;
+    if(answers.climate && r.climate === answers.climate) s++;
+    if(answers.landscape && r.landscape.includes(answers.landscape)) s++;
+    if(answers.community && r.community === answers.community) s++;
+    if(answers.hub && r.hub === answers.hub) s++;
+    scores[r.slug] = s;
+  });
+}
+
+/* ---------------- EMAIL GATE ---------------- */
+function renderEmailGate(){
+  mapCaption.textContent = "Your matches are ready \u2014 unlock them below.";
+
+  qPanel.innerHTML = `
+    <div class="gate-wrap">
+      <div class="gate-icon">&#128274;</div>
+      <div class="gate-title">Your matches are ready</div>
+      <p class="gate-sub">Based on everything you told us, we've worked out your top 3 regions in Spain. Pop your email in and we'll unlock them right here \u2014 plus send them to your inbox.</p>
+      <div class="gate-form">
+        <input type="email" class="gate-input" id="gateEmailInput" placeholder="you@email.com" required>
+        <button class="gate-submit-btn" id="gateSubmitBtn">Show me my matches</button>
+        <p class="gate-status" id="gateStatus"></p>
+        <p class="gate-fineprint">No spam &mdash; just your results and occasional Spain relocation tips. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('gateSubmitBtn').addEventListener('click', handleGateSubmit);
+  const gateInput = document.getElementById('gateEmailInput');
+  gateInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') handleGateSubmit();
+  });
+  gateInput.focus();
+}
+
+function handleGateSubmit(){
+  const emailInput = document.getElementById('gateEmailInput');
+  const statusEl = document.getElementById('gateStatus');
+  const btn = document.getElementById('gateSubmitBtn');
+  const email = emailInput.value.trim();
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailPattern.test(email)){
+    statusEl.textContent = 'That email doesn\'t look quite right \u2014 mind checking it?';
+    statusEl.classList.add('error');
+    return;
+  }
+
+  if(SUBMIT_ENDPOINT === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE'){
+    statusEl.textContent = 'Submission endpoint not connected yet \u2014 see setup notes.';
+    statusEl.classList.add('error');
+    return;
+  }
+
+  statusEl.classList.remove('error');
+  statusEl.textContent = 'Unlocking your matches\u2026';
+  btn.disabled = true;
+
+  const ranked = [...REGIONS].sort((a,b)=>scores[b.slug]-scores[a.slug]).slice(0,3);
+
+  const payload = {
+    action: 'quiz_submit',
+    email: email,
+    name: '',
+    archetype: ranked.map(r=>r.name).join(' / '),
+    answers: answers
+  };
+
+  fetch(SUBMIT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.success){
+      capturedEmail = email;
+      renderResults(ranked);
+    } else {
+      statusEl.textContent = 'Something went wrong \u2014 mind trying again?';
+      statusEl.classList.add('error');
+      btn.disabled = false;
+    }
+  })
+  .catch(()=>{
+    statusEl.textContent = 'Something went wrong \u2014 mind trying again?';
+    statusEl.classList.add('error');
+    btn.disabled = false;
+  });
+}
+
+/* ---------------- RESULTS ---------------- */
+function renderResults(ranked){
+  updateMap(true);
+  mapCaption.textContent = `Your top match: ${ranked[0].name}`;
+
+  qPanel.innerHTML = `
+    <div class="results-head">
+      <div class="eyebrow2">your matches</div>
+      <div class="result-title">${ranked[0].name} is your closest fit</div>
+      <p class="result-sub">Based on how you answered, here's how your top three stack up.</p>
+    </div>
+    <div class="match-list">
+      ${ranked.map((r,i)=>`
+        <div class="match-card rank-${i}">
+          <div class="match-top-row">
+            <div class="match-name">${r.name}</div>
+            <div class="match-rank">${i===0? 'Best match' : '#'+(i+1)+' match'}</div>
+          </div>
+          <div class="match-blurb">${r.blurb}</div>
+          <div class="facts-row">
+            ${r.facts.map(f=>`<div class="fact-chip">${f}</div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="planner-cta" id="plannerCta">
+      <p>Location is one piece of the puzzle &mdash; visas, finances and healthcare come first. Grab the free Spain Cost of Living &amp; Budget Planner to see exactly what life in ${ranked[0].name} could cost you.</p>
+      <button class="planner-btn" id="plannerBtn">&#8595; Download the Budget Planner</button>
+      <div id="plannerConfirm"></div>
+    </div>
+    <button class="retake-btn" id="retakeBtn">Retake the quiz</button>
+  `;
+  document.getElementById('retakeBtn').addEventListener('click', resetQuiz);
+  document.getElementById('plannerBtn').addEventListener('click', ()=>handlePlannerDownload(ranked));
+}
+
+function handlePlannerDownload(ranked){
+  const btn = document.getElementById('plannerBtn');
+  const confirmEl = document.getElementById('plannerConfirm');
+  btn.disabled = true;
+  btn.textContent = 'Preparing your download\u2026';
+
+  const payload = {
+    action: 'planner_download',
+    email: capturedEmail,
+    archetype: ranked.map(r=>r.name).join(' / ')
+  };
+
+  const finishDownload = ()=>{
+    if(PLANNER_DOWNLOAD_URL !== 'PASTE_YOUR_PLANNER_FILE_URL_HERE'){
+      window.open(PLANNER_DOWNLOAD_URL, '_blank');
+    }
+    btn.textContent = '&#8595; Download the Budget Planner';
+    btn.innerHTML = '&#8595; Download the Budget Planner';
+    btn.disabled = false;
+    confirmEl.innerHTML = `<p class="planner-confirm">&#10003; Sent to your downloads \u2014 enjoy!</p>`;
+  };
+
+  if(SUBMIT_ENDPOINT === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE'){
+    // Endpoint not wired yet — still let the download proceed so testing isn't blocked.
+    finishDownload();
+    return;
+  }
+
+  fetch(SUBMIT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(()=> finishDownload())
+  .catch(()=> finishDownload()); // don't block the download on a tracking failure
+}
+
+function resetQuiz(){
+  step = 0;
+  answers = {};
+  capturedEmail = '';
+  REGIONS.forEach(r => scores[r.slug] = 0);
+  updateMap();
+  renderQuestion();
+}
+
+/* ---------------- INIT ---------------- */
+buildMap();
+updateMap();
+renderQuestion();
+</script>
+</body>
+</html>
