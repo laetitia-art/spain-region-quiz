@@ -865,14 +865,13 @@ function renderResults(ranked){
       `).join('')}
     </div>
     <div class="planner-cta" id="plannerCta">
-      <p>Location is one piece of the puzzle &mdash; visas, finances and healthcare come first. Grab the free Spain Cost of Living &amp; Budget Planner to see exactly what life in ${ranked[0].name} could cost you.</p>
-      <button class="planner-btn" id="plannerBtn">&#8595; Download the Budget Planner</button>
+      <p>Location is one piece of the puzzle &mdash; visas, finances and healthcare come first. Book a 40-minute 1-on-1 planning call with me to talk through your move to ${ranked[0].name} and what to do next.</p>
+      <a class="planner-btn" href="https://www.comingtospain.com/mentoring-call" target="_blank" rel="noopener">Book a mentoring call &rarr;</a>
       <div id="plannerConfirm"></div>
     </div>
     <button class="retake-btn" id="retakeBtn">Retake the quiz</button>
   `;
   document.getElementById('retakeBtn').addEventListener('click', resetQuiz);
-  document.getElementById('plannerBtn').addEventListener('click', ()=>handlePlannerDownload(ranked));
 }
 
 function handlePlannerDownload(ranked){
